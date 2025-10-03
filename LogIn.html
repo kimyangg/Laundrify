@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Laundrify - Login</title>
+  <link rel="stylesheet" href="LS.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body>
+  <div class="main-wrapper">
+
+    <!-- Left side: Logo -->
+    <div class="logo">
+      <img src="../Home/Logo-removebg-preview.png" alt="Laundrify Logo">
+    </div>
+
+    <!-- Right side: Login box with tabs -->
+    <div class="login-box">
+
+      <!-- Tabs on top -->
+      <div class="tab-header">
+        <div class="tab active" onclick="showTab('userBox', this)">
+          <i class="fa fa-user"></i>
+          User Login
+        </div>
+        <div class="tab" onclick="showTab('adminBox', this)">
+          <i class="fa fa-user-shield"></i>
+          Admin Login
+        </div>
+      </div>
+
+      <!-- User Login -->
+      <div class="tab-content" id="userBox">
+        <h1>User Login</h1>
+        <div class="input-box">
+          <i class="fa fa-user"></i>
+          <input type="text" id="userUsername" placeholder="Username" />
+        </div>
+        <div class="input-box">
+          <i class="fa fa-lock"></i>
+          <input type="password" id="userPassword" placeholder="Password" />
+        </div>
+        <button class="login-btn" onclick="userLogin()">Login</button>
+        <p class="signup-text">Don’t have an account?
+          <a href="signup.html" class="signup-link">Sign up</a>
+        </p>
+      </div>
+
+      <!-- Admin Login -->
+      <div class="tab-content" id="adminBox" style="display: none;">
+        <h1>Admin Login</h1>
+        <div class="input-box">
+          <i class="fa fa-user-shield"></i>
+          <input type="text" id="adminUsername" placeholder="Admin Username" />
+        </div>
+        <div class="input-box">
+          <i class="fa fa-lock"></i>
+          <input type="password" id="adminPassword" placeholder="Admin Password" />
+        </div>
+        <button class="login-btn" onclick="adminLogin()">Login</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function showTab(tabId, el) {
+      document.querySelectorAll('.tab-content').forEach(box => box.style.display = "none");
+      document.getElementById(tabId).style.display = "block";
+      document.querySelectorAll('.tab').forEach(tab => tab.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    function userLogin() {
+      const username = document.getElementById("userUsername").value.trim();
+      const password = document.getElementById("userPassword").value.trim();
+      const users = JSON.parse(localStorage.getItem("users")) || [];
+      const validUser = users.find(u => u.username === username && u.password === password);
+      if (validUser) {
+        localStorage.setItem("loggedInUser", username);
+        alert("Login successful!");
+        window.location.href = "../Home/home.html";
+      } else {
+        alert("Invalid username or password.");
+      }
+    }
+
+    function adminLogin() {
+      const adminUsername = document.getElementById("adminUsername").value.trim();
+      const adminPassword = document.getElementById("adminPassword").value.trim();
+      if (adminUsername === "admin" && adminPassword === "admin") {
+        alert("Welcome Admin!");
+        window.location.href = "../Admin/admin.html";
+      } else {
+        alert("Invalid admin credentials.");
+      }
+    }
+  </script>
+</body>
+</html>

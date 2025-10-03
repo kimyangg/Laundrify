@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laundrify - Home</title>
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://unpkg.com/boxicons@latest/css/boxicons.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:FILL@1" />
+</head>
+<body>
+
+<header>
+  <nav class="navbar">
+    <div class="nav-left">
+      <a href="../Home/home.html"><span class="material-symbols-outlined">home</span></a>
+      <a href="../Status/status.html"><span class="material-symbols-outlined">local_laundry_service</span></a>
+      <a href="../Form/form.html"><span class="material-symbols-outlined">assignment</span></a>
+    </div>
+    
+    <div class="nav-right">
+      <div class="notification-wrapper">
+        <a href="#" class="notif-btn">
+          <span class="material-symbols-outlined">notifications</span>
+          <span class="badge" id="badge">0</span>
+        </a>
+        <div class="dropdown" id="dropdown">
+          <div class="dropdown-header">NOTIFICATIONS</div>
+          <ul id="notificationList"></ul>
+        </div>
+      </div>
+      
+      <a href="#" id="logout-btn" class="logout-btn">
+        <span class="material-symbols-outlined">logout</span>
+        <span>Log out</span>
+      </a>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <section class="logo-section">
+    <img src="Logo-removebg-preview.png" alt="Laundrify Logo">
+    <h2>"STAY FRESH, STAY UPDATED"</h2>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+  </section>
+
+  <div class="apply-btn">
+    <a href="../Form/form.html"><button>APPLY A LAUNDRY FORM</button></a>
+  </div>
+
+  <section class="services">
+    <p>
+      Your smart laundry partner is here to make washing and tracking effortless...
+    </p>
+    <h3>Our Services:</h3>
+    <ul>
+      <li><b>Wash</b> - Cleaning clothes to remove dirt, stains, and odors.</li>
+      <li><b>Fold</b> - Neatly folding clothes to keep them organized and wrinkle-free.</li>
+      <li><b>Dry Cleaning</b> - Professional care for delicate fabrics and special garments.</li>
+      <li><b>Ironing/Pressing</b> - Crisp, wrinkle-free clothes for work or special occasions.</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="footer-center"><h1>Laundrify</h1></div>
+  <div class="footer-right">
+    <h4>Follow us on:</h4>
+    <div class="social-icons">
+      <a href="#"><i class="fab fa-facebook"></i></a>
+      <a href="#"><i class="fab fa-instagram"></i></a>
+      <a href="#"><i class="fab fa-twitter"></i></a>
+    </div>
+  </div>
+  <div class="copyright">
+    <p>&copy; 2025 Laundrify. All rights reserved.</p> 
+    <a href="#">Privacy Policy</a> | <a href="#">Terms of service</a>
+  </div>
+</footer>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const currentUser = localStorage.getItem("loggedInUser");
+  if (!currentUser) return window.location.href = "../LS/LogIn.html";
+
+  const bell = document.querySelector(".notif-btn");
+  const badge = document.getElementById("badge");
+  const dropdown = document.getElementById("dropdown");
+  const notificationList = document.getElementById("notificationList");
+
+  // ---------------- Notifications ----------------
+  function loadNotifications() {
+    let notifs = JSON.parse(localStorage.getItem("notifications")) || [];
+    // Only show notifications for the current user (admin notifications)
+    const userNotifs = notifs.filter(n => n.user === currentUser);
+
+    notificationList.innerHTML = "";
+    userNotifs.slice().reverse().forEach(n => {
+      const li = document.createElement("li");
+      li.innerHTML = `<span class="dot"></span> ${n.message}`;
+      notificationList.appendChild(li);
+    });
+
+    badge.style.display = userNotifs.length > 0 ? "inline-block" : "none";
+    badge.textContent = userNotifs.length;
+  }
+
+  // Click bell → mark notifications as read
+  bell.addEventListener("click", e => {
+    e.preventDefault();
+    dropdown.style.display = dropdown.style.display === "block" ? "none" : "block";
+
+    if (dropdown.style.display === "block") {
+      let notifs = JSON.parse(localStorage.getItem("notifications")) || [];
+      notifs = notifs.filter(n => n.user !== currentUser); // remove read notifications
+      localStorage.setItem("notifications", JSON.stringify(notifs));
+      loadNotifications();
+    }
+  });
+
+  // Listen to admin updates in real-time
+  window.addEventListener("storage", e => {
+    if (e.key === "notifications") loadNotifications();
+  });
+
+  loadNotifications();
+
+  // ---------------- Logout ----------------
+  document.getElementById("logout-btn")?.addEventListener("click", () => {
+    localStorage.removeItem("loggedInUser");
+    window.location.href = "../LS/LogIn.html";
+  });
+});
+</script>
+
+</body>
+</html>

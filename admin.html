@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laundrify - Admin Dashboard</title>
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+</head>
+<body>
+
+<header>
+  <nav class="navbar">
+    <div class="nav-left">
+      <a href="../Admin/admin.html"><span class="material-symbols-outlined">account_circle</span></a>
+      <h1>ADMIN DASHBOARD</h1>
+    </div>
+    <div class="nav-right">
+      <a href="#" id="logout-btn" class="logout-btn">
+        <span class="material-symbols-outlined">logout</span>
+        <span>Log out</span>
+      </a>
+    </div>
+  </nav>
+</header>
+
+<table>
+  <thead>
+    <tr>
+      <th>NAME</th>
+      <th>KILOGRAM</th>
+      <th>SERVICE TYPE</th>
+      <th>TOTAL AMOUNT</th>
+      <th>STATUS</th>
+      <th>ACTIONS</th>
+    </tr>
+  </thead>
+  <tbody id="adminTableBody"></tbody>
+</table>
+
+<script>
+// ==============================
+// Logout
+// ==============================
+document.getElementById("logout-btn")?.addEventListener("click", () => {
+  localStorage.removeItem("loggedInUser");
+  window.location.href = "../LS/LogIn.html";
+});
+
+// ==============================
+// Price list
+// ==============================
+const priceList = {
+  "Wash Only": 80,
+  "Wash & Fold": 160,
+  "Iron Only": 100,
+  "Dry Cleaning": 200
+};
+
+// ==============================
+// Sample orders
+// ==============================
+const sampleOrders = [
+  { name: "Maris Bautista", weight: 8, serviceTypes: ["Wash & Fold"], approved: false, date: new Date().toISOString(), user: "maris" },
+  { name: "Chang Batistis", weight: 4, serviceTypes: ["Wash Only"], approved: false, date: new Date().toISOString(), user: "chang" },
+  { name: "Kim Morilla", weight: 16, serviceTypes: ["Iron Only"], approved: false, date: new Date().toISOString(), user: "kim" },
+  { name: "Jul Gacayan", weight: 24, serviceTypes: ["Dry Cleaning"], approved: false, date: new Date().toISOString(), user: "jul" }
+];
+
+if (!localStorage.getItem("laundryOrders")) {
+  localStorage.setItem("laundryOrders", JSON.stringify(sampleOrders));
+}
+
+// ==============================
+// Helper Functions
+// ==============================
+function calculateAmount(weight, serviceType) {
+  const basePrice = priceList[serviceType] || 100;
+  return Math.ceil((weight / 8) * basePrice);
+}
+
+function getEstimatedMinutesPerKg(serviceType) {
+  switch(serviceType) {
+    case "Wash & Fold": return 3;
+    case "Wash Only": return 2;
+    case "Dry Cleaning": return 1;
+    case "Iron Only": return 1;
+    default: return 2;
+  }
+}
+
+function calculateFinishTime(dropOffDate, serviceType, weightKg) {
+  const minutes = getEstimatedMinutesPerKg(serviceType) * weightKg;
+  const finishDate = new Date(dropOffDate);
+  finishDate.setMinutes(finishDate.getMinutes() + minutes);
+  return finishDate.getTime();
+}
+
+function getOrderStatus(order) {
+  const now = Date.now();
+  let processing = false;
+
+  order.serviceTypes.forEach(service => {
+    if (calculateFinishTime(order.date, service, order.weight) > now) {
+      processing = true;
+    }
+  });
+
+  if (processing) return 'PROCESSING';
+  return order.approved ? 'READY FOR PICKUP' : 'WAITING APPROVAL';
+}
+
+// ==============================
+// Load Admin Table
+// ==============================
+function loadAdminOrders() {
+  const tbody = document.getElementById("adminTableBody");
+  tbody.innerHTML = "";
+  let orders = JSON.parse(localStorage.getItem("laundryOrders")) || [];
+
+  if (orders.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="6">No laundry orders found.</td></tr>';
+    return;
+  }
+
+  orders.forEach((order, index) => {
+    const serviceList = order.serviceTypes.join(", ");
+    const totalAmount = order.serviceTypes.reduce((sum, s) => sum + calculateAmount(order.weight, s), 0);
+    const statusText = getOrderStatus(order);
+    const statusClass = statusText === "PROCESSING" ? "status-processing"
+                      : statusText === "WAITING APPROVAL" ? "status-waiting"
+                      : "status-ready";
+
+    tbody.insertAdjacentHTML("beforeend", `
+      <tr>
+        <td>${order.name}</td>
+        <td>${order.weight} kg</td>
+        <td>${serviceList}</td>
+        <td>₱${totalAmount}</td>
+        <td class="${statusClass}">${statusText}</td>
+        <td>
+          <button style="background:green;color:white;border:none;padding:6px 12px;margin:2px;cursor:pointer;border-radius:5px;" onclick="approveOrder(${index})">APPROVE</button>
+          <button style="background:red;color:white;border:none;padding:6px 12px;margin:2px;cursor:pointer;border-radius:5px;" onclick="deleteOrder(${index})">DELETE</button>
+        </td>
+      </tr>
+    `);
+  });
+}
+
+// ==============================
+// Approve Order
+// ==============================
+function approveOrder(orderIndex) {
+  let orders = JSON.parse(localStorage.getItem("laundryOrders")) || [];
+  if (!orders[orderIndex]) return;
+
+  // Approve the order
+  orders[orderIndex].approved = true;
+  localStorage.setItem("laundryOrders", JSON.stringify(orders));
+
+  // Push notification to the user
+  let notifs = JSON.parse(localStorage.getItem("notifications")) || [];
+  notifs.push({
+    user: orders[orderIndex].user, // must match currentUser on user page
+    message: `Your ${orders[orderIndex].weight}kg laundry (${orders[orderIndex].serviceTypes.join(", ")}) is READY FOR PICKUP.`,
+    read: false,
+    date: new Date().toISOString()
+  });
+  localStorage.setItem("notifications", JSON.stringify(notifs));
+
+  // Trigger a custom event so same-tab user pages update
+  window.dispatchEvent(new Event("adminNotification"));
+
+  loadAdminOrders(); // refresh admin UI
+}
+
+// ==============================
+// Delete Order
+// ==============================
+function deleteOrder(index) {
+  let orders = JSON.parse(localStorage.getItem("laundryOrders")) || [];
+  orders.splice(index, 1);
+  localStorage.setItem("laundryOrders", JSON.stringify(orders));
+  loadAdminOrders();
+  window.dispatchEvent(new Event("storage"));
+}
+
+// ==============================
+// Initialize
+// ==============================
+document.addEventListener("DOMContentLoaded", () => {
+  loadAdminOrders();
+  setInterval(loadAdminOrders, 1000);
+});
+
+</script>
+
+</body>
+</html>

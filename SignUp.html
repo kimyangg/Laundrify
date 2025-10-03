@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign Up - Laundrify</title>
+  <link rel="stylesheet" href="LS.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+</head>
+<body>
+  <div class="main-wrapper">
+    <div class="container signup-container" id="signupBox">
+      <h1>Sign Up</h1>
+      <p class="subtitle">Create your account</p>
+
+      <div class="input-box">
+        <i class="fas fa-user"></i>
+        <input type="text" id="newUsername" placeholder="Username" />
+      </div>
+
+      <div class="input-box">
+        <i class="fas fa-envelope"></i>
+        <input type="email" id="newEmail" placeholder="Email" />
+      </div>
+
+      <div class="input-box">
+        <i class="fas fa-lock"></i>
+        <input type="password" id="newPassword" placeholder="Password" />
+      </div>
+
+      <div class="input-box">
+        <i class="fas fa-lock"></i>
+        <input type="password" id="confirmPassword" placeholder="Confirm Password" />
+        <i class="fas fa-eye toggle-eye" onclick="toggleVisibility('confirmPassword', this)"></i>
+      </div>
+
+      <button class="login-btn" id="signupBtn">Sign Up</button>
+
+      <p class="or">Or</p>
+      <button class="google-btn">Sign In with Google</button>
+
+      <p class="signup-text">
+        Already have an account?
+        <a href="login.html" class="signup-link">Login</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function toggleVisibility(inputId, icon) {
+      const input = document.getElementById(inputId);
+      input.type = input.type === "password" ? "text" : "password";
+      icon.classList.toggle("fa-eye");
+      icon.classList.toggle("fa-eye-slash");
+    }
+
+    document.getElementById("signupBtn").addEventListener("click", function () {
+      const username = document.getElementById("newUsername").value.trim();
+      const email = document.getElementById("newEmail").value.trim();
+      const password = document.getElementById("newPassword").value;
+      const confirmPassword = document.getElementById("confirmPassword").value;
+
+      if (!username || !email || !password || !confirmPassword) {
+        alert("Please fill in all fields");
+        return;
+      }
+
+      if (password !== confirmPassword) {
+        alert("Passwords do not match");
+        return;
+      }
+
+      const users = JSON.parse(localStorage.getItem("users")) || [];
+      const exists = users.some(u => u.username === username);
+
+      if (exists) {
+        alert("Username already exists.");
+      } else {
+        users.push({ username, email, password });
+        localStorage.setItem("users", JSON.stringify(users));
+        alert("Sign-up successful! You can now log in.");
+        window.location.href = "login.html";
+      }
+    });
+  </script>
+</body>
+</html>

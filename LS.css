@@ -1,0 +1,258 @@
+body {
+  margin: 0;
+  font-family: 'Segoe UI', sans-serif;
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  /* ✨ White + Blue aesthetic animated gradient */
+  background: linear-gradient(135deg, #ffffff, #dff6ff, #9fd4f9, #ffffff, #a6e3ff);
+  background-size: 400% 400%;
+  animation: gradientShift 12s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+.main-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 50px;
+  max-width: 1000px;
+  margin: auto;
+  width: 100%;
+}
+
+/* Logo left */
+.logo img {
+  width: 300px;
+  max-width: 100%;
+  height: auto;
+}
+
+/* Login box right */
+.login-box {
+  background: white;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 380px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  overflow: hidden;
+}
+
+/* Tabs on top */
+.tab-header {
+  display: flex;
+  background: #f0f0f0;
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  padding: 15px;
+  cursor: pointer;
+  font-weight: 600;
+  color: #555;
+  transition: background 0.3s, color 0.3s;
+  border-bottom: 3px solid transparent;
+}
+
+.tab i {
+  display: block;
+  font-size: 18px;
+  margin-bottom: 5px;
+}
+
+.tab.active {
+  background: #083edf;
+  color: white;
+  border-bottom: 3px solid #001bca;
+}
+
+.tab-content {
+  padding: 30px;
+  text-align: center;
+}
+
+
+
+
+.container {
+  background: white;
+  border-radius: 20px;
+  width: 100%;
+  max-width: 320px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  text-align: center;
+  padding: 40px 30px;
+}
+
+/* Make signup container smaller */
+.signup-container {
+  max-width: 280px;   /* smaller than login */
+  padding: 25px 20px; /* reduce padding */
+}
+
+.signup-container h1 {
+  font-size: 22px;   /* make heading smaller */
+}
+
+.signup-container .subtitle {
+  font-size: 14px;
+  margin-bottom: 20px;
+}
+
+.signup-container .input-box input {
+  font-size: 14px;
+  padding: 10px 12px 10px 35px;
+}
+
+.signup-container .login-btn,
+.signup-container .google-btn {
+  font-size: 14px;
+  padding: 10px;
+}
+
+
+h1 {
+  margin-bottom: 10px;
+  font-size: 28px;
+  color: #000;
+}
+
+.subtitle {
+  color: #666;
+  margin-bottom: 30px;
+}
+
+.input-box {
+  position: relative; /* necessary for absolute positioning of the icon */
+  margin: 0 auto 15px auto;
+  width: 100%;
+  max-width: 320px;
+}
+
+.input-box input {
+  width: 100%;              /* fill the .input-box */
+  padding: 12px 15px 12px 40px;
+  border: none;
+  border-radius: 12px;
+  background: #e4e4e4;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+.input-box i {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #999;
+  font-size: 16px;
+}
+
+
+.input-box i.fa-user,
+.input-box i.fa-envelope,
+.input-box i.fa-lock {
+  left: 30px;
+}
+
+.toggle-eye {
+  right: 30px;
+  cursor: pointer;
+}
+
+
+
+.input-box input {
+  width: 90%;
+  padding: 12px 15px 12px 40px;
+  border: none;
+  border-radius: 12px;
+  background: #e4e4e4;
+  font-size: 16px;
+}
+
+.login-btn {
+  width: 80%;
+  padding: 12px;
+  background-color: #083edf;
+  color: white;
+  border: none;
+  border-radius: 25px;
+  font-size: 16px;
+  margin-top: 10px;
+  cursor: pointer;
+  transition: background 0.3s;
+}
+
+.login-btn:hover {
+  background-color: #1a81e7;
+}
+
+.forgot {
+  display: block;
+  margin: 15px 0;
+  color: #001bca;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.signup-text {
+  font-size: 14px;
+  color: #333;
+}
+
+.signup-link {
+  color: #2320f0;
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.or {
+  margin: 15px 0 5px;
+  color: #666;
+}
+
+.google-btn {
+  width: 80%;
+  padding: 10px;
+  border: 2px solid #083edf;
+  background: transparent;
+  color: #000000;
+  border-radius: 25px;
+  font-size: 14px;
+  cursor: pointer;
+  margin-bottom: 15px;
+  transition:background 0.3s, color 0.3s;
+}
+
+.google-btn:hover {
+  background: #083edf;
+  color: white;
+}
+@media (min-width: 768px) {
+  .main-wrapper {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+  }
+
+
+  .logo img {
+    width: 650px;  /* increase this for desktop */
+  }
+
+
+
+  .container {
+    max-width: 360px;
+  }
+}
